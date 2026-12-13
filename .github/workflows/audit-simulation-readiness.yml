@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - name: Conferir cada questão e sua compatibilidade com PDF
         run: node scripts/audit-simulation-readiness.mjs
       - uses: actions/upload-artifact@v4
