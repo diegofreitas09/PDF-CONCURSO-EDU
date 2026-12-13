@@ -1,13 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import {jsPDF} from "jspdf";
-import {REGISTERED_QUESTIONS,QUESTION_QUARANTINE,QUESTION_DUPLICATES,QUESTION_BANK_STATS} from "../src/data/questionRegistry.js";
+import katex from "katex";
+import {REGISTERED_QUESTIONS,QUESTION_QUARANTINE,QUESTION_DUPLICATES,QUESTION_BANK_STATS,SOURCE_QUESTIONS} from "../src/data/questionRegistry.js";
 import {sanitizeQuestionOCR,sanitizeOCRText} from "../src/utils/ocrSanitizer.js";
 import {STARTER_TEXTS,textQuestions} from "../src/data/textBaseBank.js";
 
 const doc=new jsPDF({unit:"mm",format:"a4"}), rows=[], counts={}, examples={}, byDiscipline={}, mediaTypes={}, byStatus={}, publishedIds=new Set();
 const text=x=>String(x??"").trim();
 const normalized=x=>text(x).normalize("NFC").replace(/\s+/g," ").toLowerCase();
+const sourceKey=q=>[q.legacyId||q.id,q.source||"",q.origin||""].join("|");
+const originals=new Map();for(const q of SOURCE_QUESTIONS){const k=sourceKey(q);if(!originals.has(k))originals.set(k,[]);originals.get(k).push(q)}
+const goodById=new Map(REGISTERED_QUESTIONS.map(q=>[q.bankId||q.id,q]));
+const duplicateConflicts=new Set();for(const q of QUESTION_DUPLICATES){const target=goodById.get(q.duplicateOf);if(target&&normalized(q.options?.[q.answer])!==normalized(target.options?.[target.answer]))duplicateConflicts.add(target.bankId||target.id)}
+function validFormula(v){try{katex.renderToString(String(v).replace(/^\$\$?|\$\$?$/g,""),{throwOnError:true,strict:"ignore"});return true}catch{return false}}
+
 const lineRef=/\b(?:linhas?|l\.)\s*\d{1,3}(?:\s*(?:a|e|–|-)\s*\d{1,3})?/i;
 const textRef=/\b(?:de acordo com o texto|com base no texto|segundo o texto|texto (?:acima|anterior|a seguir|seguinte)|autor do texto|no texto|leia o texto)\b/i;
 const mediaRef=/\b(?:observe|analise|considere|veja|examine)\s+(?:a|o)\s+(?:figura|imagem|gráfico|tabela|mapa|charge|tirinha|diagrama|esquema)\b|\b(?:figura|imagem|gráfico|tabela|mapa|charge|tirinha|diagrama|esquema)\s+(?:acima|abaixo|a seguir|seguinte|anterior)\b/i;
@@ -22,6 +29,7 @@ function audit(q,origin){
  const stem=text(q.originalStatement||q.statement), opts=Array.isArray(q.options)?q.options:[], context=text(q.context||q.passage||q.supportText||q.texto||q.textBase||q.baseText), id=q.bankId||q.id||q.originalId||"SEM-ID", d=q.discipline||"Sem disciplina";
  const s=sanitizeQuestionOCR(q), exp=text(q.explanation||q.commentary||q.resolution);
  if(origin==="published"||origin==="starter"){if(publishedIds.has(id))add("id-repetido","block");publishedIds.add(id)}
+ if(origin==="published"){const matches=originals.get(sourceKey(q))||[];if(matches.length===1&&Number.isInteger(matches[0].answer)&&matches[0].answer!==q.answer)add("gabarito-diverge-transcricao","block");if(matches.length>1&&new Set(matches.map(x=>normalized(x.options?.[x.answer]))).size>1)add("origens-com-gabaritos-divergentes","block");if(duplicateConflicts.has(id))add("duplicata-com-gabarito-divergente","block");if(!matches.length)add("origem-transcrita-nao-localizada","review");}
  if(origin==="quarantine")add("quarentena-original","block",(q.auditReasons||q.auditIssues||[]).join(", "));
  if(origin==="duplicate")add("duplicidade-original","exclude",q.duplicateOf);
  if(![4,5].includes(opts.length))add("alternativas-fora-dos-formatos-4-e-5","block",opts.length);else if(opts.length===5)add("requer-modelo-de-cinco-alternativas","info",opts.length);
@@ -55,7 +63,7 @@ function audit(q,origin){
    else if([m.headers,...m.rows].some(r=>r.some(v=>split(v,6.7,170/m.headers.length-4).length>2)))add("tabela-celula-longa-revisar","review");
   }else if(["bar","bar-chart"].includes(t)){if(!Array.isArray(m.data)||!m.data.length||m.data.some(a=>!Number.isFinite(Number(a.value))))add("grafico-dados-invalidos","block");if(m.data?.some(a=>Number(a.value)<0))add("grafico-negativo-revisar","review")}
   else if(["statements","key"].includes(t)){if(!(m.items||m.statements)?.length)add("assertivas-sem-itens","block");else if((m.items||m.statements).some(x=>typeof x==="object"))add("assertivas-estruturadas-revisar","review")}
-  else if(["formula","latex"].includes(t)){if(!text(m.latex||m.value||m.text))add("formula-vazia","block");else add("formula-renderizada-revisar","review")}else if(t==="flow"){if(!Array.isArray(m.nodes)||!m.nodes.length)add("fluxograma-vazio","block");else add("fluxograma-renderizado-revisar","review")}else if(m.src||m.url||["image","source-crop","crop"].includes(t)){
+  else if(["formula","latex"].includes(t)){if(!text(m.latex||m.value||m.text))add("formula-vazia","block");else if(!validFormula(m.latex||m.value||m.text))add("formula-katex-invalida","block");else add("formula-renderizada-revisar","review")}else if(t==="flow"){if(!Array.isArray(m.nodes)||!m.nodes.length)add("fluxograma-vazio","block");else add("fluxograma-renderizado-revisar","review")}else if(m.src||m.url||["image","source-crop","crop"].includes(t)){
    const src=text(m.src||m.url);
    if(!src)add("imagem-sem-caminho","block");else if(/^https?:/i.test(src))add("imagem-externa-nao-testada","review");else if(!src.startsWith("data:")){
     const local=src.replace(/^\/+/,"").replace(/^PDF-CONCURSO-EDU\//,"");
@@ -85,4 +93,7 @@ md+="\n## Ocorrências\n\n|Tipo|Nível|Publicadas|Textos novos|Quarentena|Duplic
 for(const [k,v] of Object.entries(counts).sort((a,b)=>b[1].published-a[1].published))md+="|"+k+"|"+[v.level,v.published,v.starter,v.quarantine,v.duplicate].join("|")+"|\n";
 fs.writeFileSync("audit/simulation-readiness.md",md);
 if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,md);
+const index=Object.fromEntries(rows.filter(r=>r.origin==="published"||r.origin==="starter").map(r=>[r.id,{status:r.status,issues:r.issues.filter(i=>i.level!=="info").map(i=>({code:i.code,level:i.level,detail:i.detail}))}]));
+fs.mkdirSync("src/data/generated",{recursive:true});
+fs.writeFileSync("src/data/generated/simulationReviewIndex.json",JSON.stringify({generatedAt:summary.generatedAt,bankStats:summary.bankStats,byStatus:summary.byStatus,index}));
 console.log("SIMULATION_AUDIT_SUMMARY "+JSON.stringify(summary));
