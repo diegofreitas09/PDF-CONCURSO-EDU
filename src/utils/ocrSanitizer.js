@@ -28,7 +28,7 @@ export function sanitizeQuestionOCR(q={}){
  const wrapped=/^TEXTO-BASE\s+([\s\S]*?)\s+QUESTÃO\s+([\s\S]+)$/i.exec(sanitizeOCRText(rawStatement));
  const originalStatement=sanitizeOCRText(wrapped?wrapped[2]:rawStatement);
  const rawContext=q.context||q.passage||q.supportText||q.texto||q.textBase||q.baseText||wrapped?.[1]||"";
- const context=dependsOnSupportText(originalStatement)?sanitizeOCRText(rawContext):"";
+ const context=q.textBaseId?String(rawContext).trim():dependsOnSupportText(originalStatement)?sanitizeOCRText(rawContext):"";
  const options=Array.isArray(q.options)?q.options.map(sanitizeOCRText):[];
  const explanation=sanitizeOCRText(q.explanation||"");
  const combined=[context,originalStatement,...options].join(" "),ocrRisk=ocrRiskScore([rawContext,rawStatement,...(q.options||[])].join(" "));
