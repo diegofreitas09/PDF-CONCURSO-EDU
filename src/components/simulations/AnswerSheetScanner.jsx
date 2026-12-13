@@ -8,7 +8,7 @@ export default function AnswerSheetScanner({questions=80,answerKey=[],code="",pa
 
  const grade=useMemo(()=>{
   const rows=scan?.answers||[];let correct=0,wrong=0,blank=0,review=0;
-  const graded=rows.map((a,i)=>{let result="blank";if(a.status==="multiple"){result="wrong";wrong++}else if(a.status==="uncertain"){result="review";review++}else if(a.status==="marked"&&Number.isInteger(a.selected)){if(Number.isInteger(answerKey[i])){result=a.selected===answerKey[i]?"correct":"wrong";result==="correct"?correct++:wrong++}else result="marked"}else blank++;return{...a,result}});
+  const graded=rows.map((a,i)=>{let result="blank";if(a.status==="multiple"){result="review";review++}else if(a.status==="uncertain"){result="review";review++}else if(a.status==="marked"&&Number.isInteger(a.selected)){if(Number.isInteger(answerKey[i])){result=a.selected===answerKey[i]?"correct":"wrong";result==="correct"?correct++:wrong++}else result="marked"}else blank++;return{...a,result}});
   const pct=questions?Math.round(correct/questions*100):0;
   return{graded,correct,wrong,blank,review,pct};
  },[scan,answerKey,questions]);
@@ -17,16 +17,16 @@ export default function AnswerSheetScanner({questions=80,answerKey=[],code="",pa
  useEffect(()=>()=>stopCamera(),[]);
 
  async function analyze(file,{silent=false}={}){
-  if(!file||busy.current)return;busy.current=true;if(!silent)setLoading(true);if(!silent)setError("");
+  if(!file||busy.current)return;busy.current=true;if(!silent){setLoading(true);setError("");setScan(null);}
   try{const result=await readAnswerSheetImage(file,{questions});setScan(result);setFrameState("good");setError("")}
-  catch(err){setFrameState("bad");if(!silent)setError(err?.message||"Não foi possível ler o cartão. Enquadre a folha inteira, reta e com boa iluminação.")}
+  catch(err){setFrameState("bad");setScan(null);if(!silent)setError(err?.message||"Não foi possível ler o cartão. Enquadre a folha inteira, reta e com boa iluminação.")}
   finally{busy.current=false;if(!silent)setLoading(false)}
  }
 
  async function pick(e){const f=e.target.files?.[0];if(f)await analyze(f);e.target.value=""}
 
  async function scanVideoFrame(){
-  const el=video.current;if(!el||!cameraOn||el.readyState<2||busy.current)return;
+  const el=video.current;if(!el||!stream.current||el.readyState<2||busy.current)return;
   const canvas=document.createElement("canvas"),max=1500,scale=Math.min(1,max/Math.max(el.videoWidth||1,el.videoHeight||1));
   canvas.width=Math.max(1,Math.round(el.videoWidth*scale));canvas.height=Math.max(1,Math.round(el.videoHeight*scale));
   canvas.getContext("2d").drawImage(el,0,0,canvas.width,canvas.height);
@@ -42,7 +42,7 @@ export default function AnswerSheetScanner({questions=80,answerKey=[],code="",pa
   }catch(err){setError("Não foi possível abrir a câmera. Autorize o acesso ou use a opção de escolher uma foto.")}
  }
 
- function update(q,val){setScan(s=>({...s,answers:s.answers.map(a=>a.question===q?{...a,selected:val===""?null:Number(val),status:val===""?"blank":"marked"}:a)}))}
+ function update(q,val){if(cameraOn)stopCamera();setScan(s=>({...s,answers:s.answers.map(a=>a.question===q?{...a,selected:val===""?null:Number(val),status:val===""?"blank":"marked"}:a)}))}
 
  const statusText=frameState==="good"?"Gabarito enquadrado — leitura atualizada":frameState==="bad"?"Ajuste a folha dentro do quadro":"Posicione o cartão dentro do quadro";
 
@@ -63,7 +63,7 @@ export default function AnswerSheetScanner({questions=80,answerKey=[],code="",pa
 
   {error&&<div className="sim-pdf-error">{error}</div>}
 
-  {scan&&<>
+  {scan&&<>{cameraOn&&<div className="sim-profile-note">Feche a câmera para congelar a leitura e conferir as marcações.</div>}{grade.review>0&&<div className="sim-profile-note">Revise todas as marcações duvidosas ou múltiplas antes de confirmar.</div>}
    <div className="omr-scoreboard">
     <div className="correct"><span>Acertos</span><b>{grade.correct}</b></div>
     <div className="wrong"><span>Erros</span><b>{grade.wrong}</b></div>
@@ -73,7 +73,7 @@ export default function AnswerSheetScanner({questions=80,answerKey=[],code="",pa
    </div>
    {!cameraOn&&<div className="omr-preview-wrap"><img src={scan.preview} alt="Prévia do cartão-resposta fotografado" className="omr-preview"/><div className="omr-marker-status"><b>4 marcadores localizados</b><span>Confiança: {(scan.markerConfidence||[]).join("% · ")}%</span></div></div>}
    <div className="omr-grid">{grade.graded.map(a=><label className={"omr-item "+a.status+" "+a.result} key={a.question}><b>{String(a.question).padStart(2,"0")}</b><select value={a.selected??""} onChange={e=>update(a.question,e.target.value)}><option value="">—</option><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select><small>{a.result==="correct"?"acerto":a.result==="wrong"?"erro":a.result==="review"?"conferir":a.status==="blank"?"branco":"lido"}</small></label>)}</div>
-   <button type="button" className="sim-generate" onClick={()=>onApply?.(scan.answers)}><CheckCircle2 size={18}/> Confirmar leitura e preencher simulado</button>
+   <button type="button" className="sim-generate" disabled={grade.review>0||loading||cameraOn} onClick={()=>onApply?.(scan.answers)}><CheckCircle2 size={18}/> Confirmar leitura e preencher simulado</button>
   </>}
  </div>
 }
