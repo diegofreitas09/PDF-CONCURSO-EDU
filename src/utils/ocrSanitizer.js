@@ -9,7 +9,6 @@ const TEXT_DEPENDENCY=[/\bno texto\b/i,/\bde acordo com o texto\b/i,/\bcom base 
 export function sanitizeOCRText(value=""){
  let s=String(value??"").replace(CONTROL," ").replace(/\u00ad/g,"").replace(/\uFFFD/g,"");
  for(const[r,to]of FIXES)s=s.replace(r,to);
- if(s.length>900)s=s.replace(/\s(?:18|23|38|45|53|54)\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])/g," ");
  return s.replace(/([A-Za-zÀ-ÿ])\s+-\s+([A-Za-zÀ-ÿ])/g,"$1-$2").replace(/\s+([,.;:!?])/g,"$1").replace(/([([{])\s+/g,"$1").replace(/\s+([)\]}])/g,"$1").replace(/[ \t]{2,}/g," ").replace(/\n[ \t]+/g,"\n").trim();
 }
 export function dependsOnSupportText(value=""){const s=sanitizeOCRText(value);return TEXT_DEPENDENCY.some(re=>re.test(s))}
@@ -28,7 +27,7 @@ export function sanitizeQuestionOCR(q={}){
  const wrapped=/^TEXTO-BASE\s+([\s\S]*?)\s+QUESTÃO\s+([\s\S]+)$/i.exec(sanitizeOCRText(rawStatement));
  const originalStatement=sanitizeOCRText(wrapped?wrapped[2]:rawStatement);
  const rawContext=q.context||q.passage||q.supportText||q.texto||q.textBase||q.baseText||wrapped?.[1]||"";
- const context=q.textBaseId?String(rawContext).trim():dependsOnSupportText(originalStatement)?sanitizeOCRText(rawContext):"";
+ const context=String(rawContext).trim();
  const options=Array.isArray(q.options)?q.options.map(sanitizeOCRText):[];
  const explanation=sanitizeOCRText(q.explanation||"");
  const combined=[context,originalStatement,...options].join(" "),ocrRisk=ocrRiskScore([rawContext,rawStatement,...(q.options||[])].join(" "));
