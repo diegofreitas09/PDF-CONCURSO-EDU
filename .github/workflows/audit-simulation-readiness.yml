@@ -1,0 +1,33 @@
+name: Auditoria de prontidão para simulados
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit-simulation-readiness.mjs"
+      - ".github/workflows/audit-simulation-readiness.yml"
+      - "src/data/questionRegistry.js"
+      - "src/data/questionSources/**"
+      - "src/data/textBaseBank.js"
+      - "src/utils/examPdf.js"
+      - "src/utils/ocrSanitizer.js"
+      - "src/pages/Simulados.jsx"
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Conferir cada questão e sua compatibilidade com PDF
+        run: node scripts/audit-simulation-readiness.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulation-readiness
+          path: audit/simulation-readiness.*
