@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState}from"react";
 import{Camera,CameraOff,CheckCircle2,ScanLine,Upload}from"lucide-react";
 import{readAnswerSheetImage}from"../../utils/answerSheet";
 
-export default function AnswerSheetScanner({questions=80,answerKey=[],code="",paperType=1,onApply}){
+export default function AnswerSheetScanner({questions=80,choices=4,answerKey=[],code="",paperType=1,onApply}){
  const input=useRef(null),video=useRef(null),stream=useRef(null),timer=useRef(null),busy=useRef(false);
  const[scan,setScan]=useState(null),[loading,setLoading]=useState(false),[error,setError]=useState(""),[cameraOn,setCameraOn]=useState(false),[frameState,setFrameState]=useState("idle");
 
@@ -18,7 +18,7 @@ export default function AnswerSheetScanner({questions=80,answerKey=[],code="",pa
 
  async function analyze(file,{silent=false}={}){
   if(!file||busy.current)return;busy.current=true;if(!silent)setLoading(true);if(!silent)setError("");
-  try{const result=await readAnswerSheetImage(file,{questions});setScan(result);setFrameState("good");setError("")}
+  try{const result=await readAnswerSheetImage(file,{questions,choices});setScan(result);setFrameState("good");setError("")}
   catch(err){setFrameState("bad");if(!silent)setError(err?.message||"Não foi possível ler o cartão. Enquadre a folha inteira, reta e com boa iluminação.")}
   finally{busy.current=false;if(!silent)setLoading(false)}
  }
@@ -72,7 +72,7 @@ export default function AnswerSheetScanner({questions=80,answerKey=[],code="",pa
     <div className="percent"><span>Percentual</span><b>{grade.pct}%</b></div>
    </div>
    {!cameraOn&&<div className="omr-preview-wrap"><img src={scan.preview} alt="Prévia do cartão-resposta fotografado" className="omr-preview"/><div className="omr-marker-status"><b>4 marcadores localizados</b><span>Confiança: {(scan.markerConfidence||[]).join("% · ")}%</span></div></div>}
-   <div className="omr-grid">{grade.graded.map(a=><label className={"omr-item "+a.status+" "+a.result} key={a.question}><b>{String(a.question).padStart(2,"0")}</b><select value={a.selected??""} onChange={e=>update(a.question,e.target.value)}><option value="">—</option><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select><small>{a.result==="correct"?"acerto":a.result==="wrong"?"erro":a.result==="review"?"conferir":a.status==="blank"?"branco":"lido"}</small></label>)}</div>
+   <div className="omr-grid">{grade.graded.map(a=><label className={"omr-item "+a.status+" "+a.result} key={a.question}><b>{String(a.question).padStart(2,"0")}</b><select value={a.selected??""} onChange={e=>update(a.question,e.target.value)}><option value="">—</option><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>{choices===5&&<option value="4">E</option>}</select><small>{a.result==="correct"?"acerto":a.result==="wrong"?"erro":a.result==="review"?"conferir":a.status==="blank"?"branco":"lido"}</small></label>)}</div>
    <button type="button" className="sim-generate" onClick={()=>onApply?.(scan.answers)}><CheckCircle2 size={18}/> Confirmar leitura e preencher simulado</button>
   </>}
  </div>
