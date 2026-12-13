@@ -230,7 +230,7 @@ export const FORTALEZA_TREINO_01=[
     "id": "FOR-2022-TREINO-10",
     "discipline": "Língua Portuguesa",
     "topic": "Orações",
-    "statement": "Em “Embora estivesse cansado, continuou estudando”, a oração destacada exprime:",
+    "statement": "Em “Embora estivesse cansado, continuou estudando”, a oração “Embora estivesse cansado” exprime:",
     "options": [
       "causa",
       "concessão",
@@ -282,11 +282,11 @@ export const FORTALEZA_TREINO_01=[
     "reviewed": true,
     "id": "FOR-2022-TREINO-12",
     "topic": "Conectivos Lógicos",
-    "statement": "Se p é verdadeira e q é falsa, o valor lógico de p ∧ q é:",
+    "statement": "Se p é verdadeira e q é falsa, o valor lógico de \\(p\\land q\\) é:",
     "options": [
       "verdadeiro",
       "indeterminado",
-      "equivalente a q → p",
+      "equivalente a \\(q\\to p\\)",
       "falso"
     ],
     "answer": 3,
@@ -307,7 +307,7 @@ export const FORTALEZA_TREINO_01=[
     "reviewed": true,
     "id": "FOR-2022-TREINO-13",
     "topic": "Condicional",
-    "statement": "A proposição p → q é falsa somente quando:",
+    "statement": "A proposição \\(p\\to q\\) é falsa somente quando:",
     "options": [
       "p e q são verdadeiras",
       "p é falsa e q é verdadeira",
@@ -382,12 +382,12 @@ export const FORTALEZA_TREINO_01=[
     "reviewed": true,
     "id": "FOR-2022-TREINO-16",
     "topic": "Equivalência",
-    "statement": "A proposição p → q é logicamente equivalente a:",
+    "statement": "A proposição \\(p\\to q\\) é logicamente equivalente a:",
     "options": [
-      "¬p ∨ q",
-      "p ∧ q",
-      "p ∨ ¬q",
-      "¬p ∧ q"
+      "\\(\\neg p\\lor q\\)",
+      "\\(p\\land q\\)",
+      "\\(p\\lor\\neg q\\)",
+      "\\(\\neg p\\land q\\)"
     ],
     "answer": 0,
     "explanation": "O condicional p → q equivale a ¬p ∨ q.",
