@@ -7,7 +7,7 @@ const issueCounts=new Map();
 const rows=[];
 const add=(q,type,severity,detail="")=>{
   sev[severity]=(sev[severity]||0)+1;
-  issueCounts.set(type,(issueCounts.get(type)||0)+1;
+  issueCounts.set(type,(issueCounts.get(type)||0)+1);
   rows.push({id:q.id,legacyId:q.legacyId||q.originalId||"",discipline:q.discipline||"",topic:q.topic||"",source:q.source||"",type,severity,detail});
 };
 const hasMedia=m=>!!m&&(Array.isArray(m)?m.some(hasMedia):typeof m==="string"?!!clean(m):typeof m==="object"&&Object.values(m).some(v=>Array.isArray(v)?v.length:typeof v==="object"?v&&Object.keys(v).length:!!clean(v)));
@@ -34,7 +34,7 @@ for(const q of REGISTERED_QUESTIONS){
   if(opts.some(x=>!x)) add(q,"option-empty","critical");
   if(new Set(opts.map(x=>x.toLocaleLowerCase("pt-BR"))).size!==opts.length) add(q,"options-duplicate","critical");
   if(!Number.isInteger(q.answer)||q.answer<0||q.answer>=opts.length) add(q,"answer-invalid","critical",String(q.answer));
-  const keyMatch=exp.match(/gabarito(?: oficial)?(?: da apostila)?\s*:?\s*([A-D])/i);
+  const keyMatch=exp.match(/gabarito(?: oficial)?(?: da apostila)?\s*:\s*([A-E])\b/i);
   if(keyMatch&&Number.isInteger(q.answer)){
     const expected=String.fromCharCode(65+q.answer);
     if(keyMatch[1].toUpperCase()!==expected) add(q,"answer-key-comment-mismatch","critical",`answer=${expected}, comentário=${keyMatch[1].toUpperCase()}`);
