@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm install --no-audit --no-fund
+      - name: Testar políticas editoriais e geometria do cartão
+        run: node scripts/test-paper-policy.mjs
       - name: Conferir cada questão e sua compatibilidade com PDF
         run: node scripts/audit-simulation-readiness.mjs
       - uses: actions/upload-artifact@v4

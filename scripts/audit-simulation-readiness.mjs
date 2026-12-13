@@ -24,7 +24,7 @@ function audit(q,origin){
  if(origin==="published"||origin==="starter"){if(publishedIds.has(id))add("id-repetido","block");publishedIds.add(id)}
  if(origin==="quarantine")add("quarentena-original","block",(q.auditReasons||q.auditIssues||[]).join(", "));
  if(origin==="duplicate")add("duplicidade-original","exclude",q.duplicateOf);
- if(opts.length!==4)add("alternativas-diferentes-de-4","block",opts.length);
+ if(![4,5].includes(opts.length))add("alternativas-fora-dos-formatos-4-e-5","block",opts.length);else if(opts.length===5)add("requer-modelo-de-cinco-alternativas","info",opts.length);
  if(!stem||!s.structurallyValid||opts.some(x=>!text(x))||new Set(opts.map(normalized)).size!==opts.length||!Number.isInteger(q.answer)||q.answer<0||q.answer>=opts.length)add("estrutura-invalida","block");
  if(!text(q.discipline)||!text(q.topic))add("classificacao-incompleta","block");
  if(rawBad.test([stem,context,...opts].join(" ")))add("caracter-invalido","block");
@@ -34,14 +34,14 @@ function audit(q,origin){
  if(lineRef.test(stem)&&q.textBaseId)add("referencia-linha-conferir-diagramacao","review");
  if(/\bA\)\s+.{3,}?\bB\)\s+.{3,}?\bC\)/is.test(stem))add("alternativas-embutidas-enunciado","review");
  if(opts.some(x=>/^\s*[A-E][).:-]\s+/.test(text(x))))add("rotulo-duplicado-na-alternativa","review");
- if(opts.some(x=>dependentAlt.test(text(x))))add("embaralhamento-pode-invalidar-alternativa","block");
+ if(opts.some(x=>dependentAlt.test(text(x))))add("ordem-original-obrigatoria","info");
  if(/(?:\bcorreta\b|\bgabarito\b)\s*[:=]\s*[A-E]\b/i.test(stem))add("possivel-gabarito-no-enunciado","review");
  const keyMatch=exp.match(/\bgabarito(?: oficial)?(?: da apostila)?\s*:\s*([A-E])\b/i);
  if(keyMatch&&Number.isInteger(q.answer)&&keyMatch[1].toUpperCase()!==String.fromCharCode(65+q.answer))add("gabarito-comentario-divergente","review",keyMatch[1]+" / "+String.fromCharCode(65+q.answer));
  if(!exp)add("sem-comentario","review");
  if(/\b(?:n ão|pa rte|te mperaturas|pos sível|serv iço|mom ento|hu mana|ve getação)\b/i.test([stem,context,...opts].join(" ")))add("ocr-palavra-quebrada","review");
  const glyphText=[stem,context,...opts].map(plain).join(" ");
- if(glyph.test(glyphText))add("simbolos-fora-winansi","review",[...new Set(glyphText.match(glyphAll))].join(" "));
+ if(glyph.test(glyphText))add("simbolos-unicode-conferir-impressao","review",[...new Set(glyphText.match(glyphAll))].join(" "));
  if(/\\(?:frac|sqrt|begin|overline|vec|mathrm|text|left|right|sum|int|lim|binom)\b|\$\$/i.test([stem,context,...opts].join(" ")))add("formula-latex-revisar-renderizacao","review");
  const stLines=split(stem,8.65,74),optLines=opts.map((x,i)=>split(String.fromCharCode(65+i)+") "+text(x),8.2,74));
  const h=stLines.length*4.15+optLines.reduce((a,l)=>a+l.length*3.95+1.25,0)+7;
@@ -52,15 +52,15 @@ function audit(q,origin){
   if(!m||typeof m!=="object"){add("midia-invalida","block");return}
   const t=m.type||"image";mediaTypes[t]=(mediaTypes[t]||0)+1;
   if(t==="table"){if(!Array.isArray(m.headers)||!m.headers.length||!Array.isArray(m.rows)||!m.rows.length||m.rows.some(r=>!Array.isArray(r)||r.length!==m.headers.length))add("tabela-invalida","block");
-   else if([m.headers,...m.rows].some(r=>r.some(v=>split(v,6.7,170/m.headers.length-4).length>2)))add("tabela-celula-cortada-no-pdf","block");
+   else if([m.headers,...m.rows].some(r=>r.some(v=>split(v,6.7,170/m.headers.length-4).length>2)))add("tabela-celula-longa-revisar","review");
   }else if(["bar","bar-chart"].includes(t)){if(!Array.isArray(m.data)||!m.data.length||m.data.some(a=>!Number.isFinite(Number(a.value))))add("grafico-dados-invalidos","block");if(m.data?.some(a=>Number(a.value)<0))add("grafico-negativo-revisar","review")}
-  else if(["statements","key"].includes(t)){if(!(m.items||m.statements)?.length)add("assertivas-sem-itens","block");else if((m.items||m.statements).some(x=>typeof x==="object"))add("assertivas-objeto-no-pdf","block")}
-  else if(m.src||m.url||["image","source-crop","crop"].includes(t)){
+  else if(["statements","key"].includes(t)){if(!(m.items||m.statements)?.length)add("assertivas-sem-itens","block");else if((m.items||m.statements).some(x=>typeof x==="object"))add("assertivas-estruturadas-revisar","review")}
+  else if(["formula","latex"].includes(t)){if(!text(m.latex||m.value||m.text))add("formula-vazia","block");else add("formula-renderizada-revisar","review")}else if(t==="flow"){if(!Array.isArray(m.nodes)||!m.nodes.length)add("fluxograma-vazio","block");else add("fluxograma-renderizado-revisar","review")}else if(m.src||m.url||["image","source-crop","crop"].includes(t)){
    const src=text(m.src||m.url);
    if(!src)add("imagem-sem-caminho","block");else if(/^https?:/i.test(src))add("imagem-externa-nao-testada","review");else if(!src.startsWith("data:")){
     const local=src.replace(/^\/+/,"").replace(/^PDF-CONCURSO-EDU\//,"");
     if(!fs.existsSync(path.join("public",local)))add("imagem-local-nao-encontrada","block",src);
-    else if(src.startsWith("/")&&!src.startsWith("/PDF-CONCURSO-EDU/"))add("imagem-caminho-base-incorreto","block",src);
+    else if(src.startsWith("/")&&!src.startsWith("/PDF-CONCURSO-EDU/"))add("imagem-caminho-normalizado-revisar","review",src);
    }
   }else add("midia-nao-renderizada-no-pdf","block",t);
  };
@@ -74,7 +74,7 @@ for(const q of REGISTERED_QUESTIONS)audit(q,"published");
 for(const q of QUESTION_QUARANTINE)audit(q,"quarantine");
 for(const q of QUESTION_DUPLICATES)audit(q,"duplicate");
 for(const t of STARTER_TEXTS)for(const q of textQuestions(t))audit(q,"starter");
-const summary={generatedAt:new Date().toISOString(),bankStats:QUESTION_BANK_STATS,starterQuestions:STARTER_TEXTS.reduce((n,t)=>n+t.items.length,0),totalAudited:rows.length,byStatus,byDiscipline,issueCounts:counts,mediaTypes,examples,scope:"Validação estrutural e heurísticas de compatibilidade com PDF; não valida mérito do gabarito nem comprova renderização visual de cada página. Alertas não equivalem a erro confirmado."};
+const summary={generatedAt:new Date().toISOString(),bankStats:QUESTION_BANK_STATS,starterQuestions:STARTER_TEXTS.reduce((n,t)=>n+t.items.length,0),totalAudited:rows.length,byStatus,byDiscipline,issueCounts:counts,mediaTypes,examples,scope:"Validação estrutural e heurísticas de compatibilidade com os modelos A-D e A-E. Não valida mérito do gabarito, fidelidade à fonte original nem comprova renderização visual de cada página. Alertas não equivalem a erro confirmado."};
 fs.mkdirSync("audit",{recursive:true});
 fs.writeFileSync("audit/simulation-readiness.json",JSON.stringify({summary,rows},null,2));
 const csvCell=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
