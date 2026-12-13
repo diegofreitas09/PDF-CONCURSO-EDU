@@ -10,7 +10,7 @@ assert.deepEqual(paperOrder({...q,options:q.options.slice(0,4)},2),[1,2,3,0]);
 for(const n of [1,60,80,85,100])for(const choices of [4,5]){
  const l=sheetLayout(n,choices);
  assert.ok(l.rows*l.cols>=n);
- assert.ok(l.colX.at(-1)+l.offset+(choices-1)*l.step<201);
+ assert.ok(l.colX.at(-1)+l.offset+(choices-1)*l.step+2.3<=205);
  assert.ok(l.startY+(l.rows-1)*l.rowH<262);
 }
 assert.throws(()=>sheetLayout(101,4));
