@@ -1,6 +1,6 @@
 const CONTROL=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 const FIXES=[
- [/\bf atores\b/gi,"fatores"],[/\balt as\b/gi,"altas"],[/\bte mpo\b/gi,"tempo"],[/\baç ões\b/gi,"ações"],[/\bop eram\b/gi,"operam"],[/\bigua ldade\b/gi,"igualdade"],[/\bCOR RETAMENTE\b/g,"CORRETAMENTE"],[/\bobst áculo\b/gi,"obstáculo"],[/\bne cessári/gi,"necessári"],[/\baq uel/gi,"aquel"],[/\bap rendiz/gi,"aprendiz"],[/\bco mo\b/gi,"como"],[/\be ntre\b/gi,"entre"],
+ [/\bma tematica\b/gi,"matemática"],[/\baten ção\b/gi,"atenção"],[/\bdom inio\b/gi,"domínio"],[/\babstra ção\b/gi,"abstração"],[/\bfu ndamentos\b/gi,"fundamentos"],[/\bbra sileira\b/gi,"brasileira"],[/\bp reocupadas\b/gi,"preocupadas"],[/\bdec oro\b/gi,"decoro"],[/\bexemp los\b/gi,"exemplos"],[/\bchef e\b/gi,"chefe"],[/\bf atores\b/gi,"fatores"],[/\balt as\b/gi,"altas"],[/\bte mpo\b/gi,"tempo"],[/\baç ões\b/gi,"ações"],[/\bop eram\b/gi,"operam"],[/\bigua ldade\b/gi,"igualdade"],[/\bCOR RETAMENTE\b/g,"CORRETAMENTE"],[/\bobst áculo\b/gi,"obstáculo"],[/\bne cessári/gi,"necessári"],[/\baq uel/gi,"aquel"],[/\bap rendiz/gi,"aprendiz"],[/\bco mo\b/gi,"como"],[/\be ntre\b/gi,"entre"],
  [/\bte mperaturas\b/gi,"temperaturas"],[/\bhá\s+pouco\b/gi,"há pouco"],[/\bsecreta rio\b/gi,"secretário"],[/\bra pido\b/gi,"rápido"],[/\bmea dos\b/gi,"meados"],[/\bclima ticas\b/gi,"climáticas"],[/\bve getação\b/gi,"vegetação"],[/\bdim inuir\b/gi,"diminuir"],[/\bnacionai s\b/gi,"nacionais"],[/\bI sso\b/g,"Isso"],[/\bs ignifica\b/gi,"significa"],[/\bgeren ciamento\b/gi,"gerenciamento"],
  [/\bpos sível\b/gi,"possível"],[/\bserv iço\b/gi,"serviço"],[/\bhu mana\b/gi,"humana"],[/\bmom ento\b/gi,"momento"],[/\befic iente\b/gi,"eficiente"],[/\bpre viamente\b/gi,"previamente"],[/\bprod uziu\b/gi,"produziu"],[/\balcanc e\b/gi,"alcance"],[/\bpsicointelectua is\b/gi,"psicointelectuais"],[/\bco mparação\b/gi,"comparação"],[/\bafeti vo\b/gi,"afetivo"],[/\bapres entadas\b/gi,"apresentadas"],
  [/\bdocumen to\b/gi,"documento"],[/\bcondiçõe s\b/gi,"condições"],[/\bfede rais\b/gi,"federais"],[/\borgani zação\b/gi,"organização"],[/\bn ão\b/gi,"não"],[/\bpa rte\b/gi,"parte"],[/\bcom prometem\b/gi,"comprometem"],[/\btorna\s+-se\b/gi,"torna-se"],[/\btrata\s+-se\b/gi,"trata-se"],[/\bTCE\s+-SP\b/g,"TCE-SP"]
@@ -9,7 +9,7 @@ const TEXT_DEPENDENCY=[/\bno texto\b/i,/\bde acordo com o texto\b/i,/\bcom base 
 export function sanitizeOCRText(value=""){
  let s=String(value??"").replace(CONTROL," ").replace(/\u00ad/g,"").replace(/\uFFFD/g,"");
  for(const[r,to]of FIXES)s=s.replace(r,to);
- if(s.length>900)s=s.replace(/\s(?:18|23|38|45|53|54)\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])/g," ");
+ 
  return s.replace(/([A-Za-zÀ-ÿ])\s+-\s+([A-Za-zÀ-ÿ])/g,"$1-$2").replace(/\s+([,.;:!?])/g,"$1").replace(/([([{])\s+/g,"$1").replace(/\s+([)\]}])/g,"$1").replace(/[ \t]{2,}/g," ").replace(/\n[ \t]+/g,"\n").trim();
 }
 export function dependsOnSupportText(value=""){const s=sanitizeOCRText(value);return TEXT_DEPENDENCY.some(re=>re.test(s))}
@@ -28,7 +28,7 @@ export function sanitizeQuestionOCR(q={}){
  const wrapped=/^TEXTO-BASE\s+([\s\S]*?)\s+QUESTÃO\s+([\s\S]+)$/i.exec(sanitizeOCRText(rawStatement));
  const originalStatement=sanitizeOCRText(wrapped?wrapped[2]:rawStatement);
  const rawContext=q.context||q.passage||q.supportText||q.texto||q.textBase||q.baseText||wrapped?.[1]||"";
- const context=dependsOnSupportText(originalStatement)?sanitizeOCRText(rawContext):"";
+ const context=sanitizeOCRText(rawContext);
  const options=Array.isArray(q.options)?q.options.map(sanitizeOCRText):[];
  const explanation=sanitizeOCRText(q.explanation||"");
  const combined=[context,originalStatement,...options].join(" "),ocrRisk=ocrRiskScore([rawContext,rawStatement,...(q.options||[])].join(" "));

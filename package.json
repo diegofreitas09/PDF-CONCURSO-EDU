@@ -12,6 +12,7 @@
     "@vitejs/plugin-react": "^4.4.1",
     "firebase": "^12.2.1",
     "jspdf": "^2.5.2",
+    "html2canvas": "^1.4.1",
     "katex": "^0.16.22",
     "lucide-react": "^0.468.0",
     "react": "^19.1.0",
