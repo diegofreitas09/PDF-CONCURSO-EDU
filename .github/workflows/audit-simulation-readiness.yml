@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - "scripts/audit-simulation-readiness.mjs"
+      - "scripts/test-paper-policy.mjs"
+      - "src/utils/paperPolicy.js"
+      - "src/utils/answerSheet.js"
+      - "package.json"
       - ".github/workflows/audit-simulation-readiness.yml"
       - "src/data/questionRegistry.js"
       - "src/data/questionSources/**"
