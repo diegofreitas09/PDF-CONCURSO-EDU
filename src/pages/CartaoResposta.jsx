@@ -5,7 +5,7 @@ import{generateAnswerSheetPdf}from"../utils/answerSheet";
 import"../styles/simulados.css";
 const ACTIVE="pdf-concurso-edu-active-paper-exam-v3";
 const LIBRARY="pdf-concurso-edu-paper-library-v1";
-const ORDERS={1:[0,1,2,3],2:[1,2,3,0],3:[2,3,0,1],4:[3,0,1,2]};
+const ORDERS={1:[0,1,2,3],2:[1,2,3,0],3:[2,3,0,1],4:[3,2,1,0]};
 const HISTORY="pdf-concurso-edu-paper-results-v1";
 function load(k,fallback=null){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
 export default function CartaoResposta(){const[read,setRead]=useState(null);const active=useMemo(()=>{const session=load(ACTIVE);const record=load(LIBRARY,{})[session?.code];return record?{...record,id:record.code,questions:record.questions}:null},[]);const[result,setResult]=useState(null);function correct(rows){setRead(rows);if(!active?.questions?.length)return;const details=active.questions.map((q,i)=>{const r=rows[i]||{};return{number:i+1,selected:r.selected??null,answer:(ORDERS[active.paperType]||ORDERS[1]).indexOf(q.answer),correct:r.status==="marked"&&r.selected===(ORDERS[active.paperType]||ORDERS[1]).indexOf(q.answer),status:r.status,discipline:q.officialLabel||q.discipline,topic:q.topic}});const correctCount=details.filter(x=>x.correct).length;const by={};details.forEach(x=>{by[x.discipline]??={total:0,correct:0};by[x.discipline].total++;if(x.correct)by[x.discipline].correct++});const out={examId:active.id,at:new Date().toISOString(),total:details.length,correct:correctCount,accuracy:Math.round(correctCount/details.length*100),details,byDiscipline:by};setResult(out);const h=load(HISTORY,[]);localStorage.setItem(HISTORY,JSON.stringify([...h,out]));}
