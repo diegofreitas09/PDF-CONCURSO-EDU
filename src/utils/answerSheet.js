@@ -16,13 +16,17 @@ export function generateAnswerSheetPdf({title="SEDUC/CE 2026 — PROFESSOR",subt
 function gray(d,i){return(d[i]+d[i+1]+d[i+2])/3}
 async function loadBitmap(file){if(typeof createImageBitmap==="function")return createImageBitmap(file);const url=URL.createObjectURL(file);try{const img=await new Promise((ok,fail)=>{const el=new Image();el.onload=()=>ok(el);el.onerror=fail;el.src=url});return img}finally{URL.revokeObjectURL(url)}}
 function markerIn(img,W,H,x0,y0,x1,y1){
- const xa=Math.floor(x0*W),xb=Math.floor(x1*W),ya=Math.floor(y0*H),yb=Math.floor(y1*H),step=Math.max(2,Math.floor(Math.min(W,H)/420)),r=Math.max(7,Math.floor(Math.min(W,H)*.012));let best=null;
- for(let cy=ya+r;cy<yb-r;cy+=step*2)for(let cx=xa+r;cx<xb-r;cx+=step*2){let dark=0,total=0;for(let y=cy-r;y<=cy+r;y+=step)for(let x=cx-r;x<=cx+r;x+=step){total++;if(gray(img.data,(y*W+x)*4)<70)dark++}const ratio=dark/Math.max(1,total);if(!best||ratio>best.ratio)best={x:cx,y:cy,ratio}}
- if(!best||best.ratio<.22)return null;
- let sx=0,sy=0,n=0;const rr=r*1.45;for(let y=Math.max(0,Math.floor(best.y-rr));y<=Math.min(H-1,Math.ceil(best.y+rr));y++)for(let x=Math.max(0,Math.floor(best.x-rr));x<=Math.min(W-1,Math.ceil(best.x+rr));x++){if(gray(img.data,(y*W+x)*4)<75){sx+=x;sy+=y;n++}}
- return n>30?{x:sx/n,y:sy/n,n,confidence:best.ratio}:null;
+ const xa=Math.floor(x0*W),xb=Math.floor(x1*W),ya=Math.floor(y0*H),yb=Math.floor(y1*H),rw=xb-xa,rh=yb-ya,seen=new Uint8Array(rw*rh),min=Math.min(W,H)*.007,max=Math.min(W,H)*.05;let best=null;
+ const cornerX=x0===0?0:W,cornerY=y0===0?0:H;
+ for(let iy=0;iy<rh;iy++)for(let ix=0;ix<rw;ix++){const idx=iy*rw+ix;if(seen[idx])continue;seen[idx]=1;if(gray(img.data,((iy+ya)*W+ix+xa)*4)>85)continue;
+  const queue=[idx];let head=0,sx=0,sy=0,loX=ix,hiX=ix,loY=iy,hiY=iy;
+  while(head<queue.length){const p=queue[head++],x=p%rw,y=Math.floor(p/rw);sx+=x;sy+=y;loX=Math.min(loX,x);hiX=Math.max(hiX,x);loY=Math.min(loY,y);hiY=Math.max(hiY,y);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=rw||yy>=rh)continue;const k=yy*rw+xx;if(seen[k])continue;seen[k]=1;if(gray(img.data,((yy+ya)*W+xx+xa)*4)<=85)queue.push(k)}}
+  const bw=hiX-loX+1,bh=hiY-loY+1,n=queue.length,density=n/(bw*bh),aspect=Math.min(bw,bh)/Math.max(bw,bh);if(Math.min(bw,bh)<min||Math.max(bw,bh)>max||aspect<.65||density<.78)continue;
+  const x=xa+sx/n,y=ya+sy/n,distance=Math.hypot((x-cornerX)/W,(y-cornerY)/H),score=density*aspect-distance*2;if(!best||score>best.score)best={x,y,n,confidence:density,score};
+ }
+ return best;
 }
-function mapQuad(tl,tr,bl,br,u,v){return{x:(1-u)*(1-v)*tl.x+u*(1-v)*tr.x+(1-u)*v*bl.x+u*v*br.x,y:(1-u)*(1-v)*tl.y+u*(1-v)*tr.y+(1-u)*v*bl.y+u*v*br.y}}
+function mapQuad(tl,tr,bl,br,u,v){const dx1=tr.x-br.x,dx2=bl.x-br.x,dx3=tl.x-tr.x-bl.x+br.x,dy1=tr.y-br.y,dy2=bl.y-br.y,dy3=tl.y-tr.y-bl.y+br.y,det=dx1*dy2-dx2*dy1;if(Math.abs(det)<1e-6)throw new Error("Perspectiva inválida.");const g=(dx3*dy2-dx2*dy3)/det,h=(dx1*dy3-dx3*dy1)/det,d=g*u+h*v+1;return{x:((tr.x-tl.x+g*tr.x)*u+(bl.x-tl.x+h*bl.x)*v+tl.x)/d,y:((tr.y-tl.y+g*tr.y)*u+(bl.y-tl.y+h*bl.y)*v+tl.y)/d}}
 export async function readAnswerSheetImage(file,{questions=80}={}){const bitmap=await loadBitmap(file),canvas=document.createElement("canvas"),max=1800,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);const img=ctx.getImageData(0,0,canvas.width,canvas.height),W=canvas.width,H=canvas.height;
  const tl=markerIn(img,W,H,0,0,.20,.20),tr=markerIn(img,W,H,.80,0,1,.20),bl=markerIn(img,W,H,0,.80,.20,1),br=markerIn(img,W,H,.80,.80,1,1);if(!tl||!tr||!bl||!br)throw new Error("Não foi possível localizar os quatro marcadores pretos. Fotografe a folha inteira, sem cortar os cantos, em fundo claro.");
  const markerLeft=9/210,markerRight=201/210,markerTop=9/297,markerBottom=288/297;const norm=(x,y)=>({u:(x/210-markerLeft)/(markerRight-markerLeft),v:(y/297-markerTop)/(markerBottom-markerTop)}),{colX,startY,rowH,rows}=sheetGeometry(questions),answers=[];
