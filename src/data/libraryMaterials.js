@@ -1,4 +1,5 @@
-﻿export const LIBRARY_MATERIALS = [
+﻿import { ACERVO_CATALOG, driveSearchUrl } from './acervoCatalog';
+const EXISTING_LIBRARY_MATERIALS = [
   { id:"bncc-mec", discipline:"BNCC", title:"BNCC — documento oficial e downloads", type:"Legislação", url:"https://basenacionalcomum.mec.gov.br/a-base" },
   { id:"bncc-res-2017", discipline:"BNCC", title:"Resolução CNE/CP nº 2/2017 — texto integral", type:"PDF", url:"https://basenacionalcomum.mec.gov.br/images/historico/RESOLUCAOCNE_CP222DEDEZEMBRODE2017.pdf" },
   { id:"bncc-atos-cne", discipline:"BNCC", title:"Atos normativos — BNCC e Computação", type:"Legislação", url:"https://acervoportal.mec.gov.br/conselho-nacional-de-educacao/base-nacional-comum-curricular-bncc" },
@@ -46,3 +47,5 @@
     url: "https://drive.google.com/file/d/1QVJAFHjMbFn7FelZo_NwK5I0wEwXl9NS/view",
   },
 ];
+
+export const LIBRARY_MATERIALS = [...EXISTING_LIBRARY_MATERIALS, ...ACERVO_CATALOG.map(m=>({...m,url:driveSearchUrl(m.title)}))];

@@ -193,6 +193,7 @@ export function Estudos() {
 
   return (
     <ModulePage eyebrow="PREPARAÇÃO" title="Estudos" description="Marque conteúdos concluídos e pratique por disciplina ou tópico." icon={BookOpenText}>
+      <div className="card" style={{marginBottom:16}}><h2>Materiais por assunto</h2><p>Acesse o acervo de apostilas, questões, provas e gabaritos, com filtros por disciplina e tema.</p><button className="secondary-button" onClick={()=>navigate('/biblioteca')}>Abrir biblioteca temática <ArrowRight size={16}/></button></div>
       <BnccStudy />
       <div className="study-page-grid">
         {STUDY_DATA.map((discipline) => {
@@ -369,81 +370,51 @@ export function Cronograma() {
 export function Biblioteca() {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState(() => params.get("busca") || "");
-  useEffect(() => { setSearch(params.get("busca") || ""); }, [params]);
-
-  function updateSearch(value) {
-    setSearch(value);
-    const next = new URLSearchParams(params);
-    value.trim() ? next.set("busca", value) : next.delete("busca");
-    setParams(next, { replace: true });
-  }
-
-  const materials = LIBRARY_MATERIALS.filter((m) =>
-    `${m.title} ${m.type} ${m.discipline}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
-
-  function abrirMaterial(url) {
-    window.open(url, "_blank", "noopener,noreferrer");
-  }
-
-  return (
-    <ModulePage
-      eyebrow="BASE DE PESQUISA"
-      title="Biblioteca"
-      description="Consulte apostilas, cadernos de questões e materiais de estudo."
-      icon={LibraryBig}
-    >
-      <div className="library-search">
-        <Search size={19} />
-        <input
-          value={search}
-          onChange={(e) => updateSearch(e.target.value)}
-          placeholder="Buscar material, disciplina ou tipo..."
-        />
+  const [area, setArea] = useState("");
+  const [topic, setTopic] = useState("");
+  const [kind, setKind] = useState("");
+  const [view, setView] = useState(() => params.get("modo") === "provas" ? "provas" : "todos");
+  const [page,setPage] = useState(1);
+  const normalize = (s="") => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const examTypes = ["Prova / caderno","Simulado","Gabarito"];
+  useEffect(() => {setSearch(params.get("busca") || ""); setView(params.get("modo")==="provas"?"provas":"todos");}, [params]);
+  useEffect(()=>setPage(1),[search,area,topic,kind,view]);
+  function updateSearch(value) {setSearch(value);const next=new URLSearchParams(params);value.trim()?next.set("busca",value):next.delete("busca");setParams(next,{replace:true});}
+  function changeView(value){setView(value);setKind("");setTopic("");setArea("");const next=new URLSearchParams(params);value==="provas"?next.set("modo","provas"):next.delete("modo");setParams(next,{replace:true});}
+  const base=LIBRARY_MATERIALS.filter(m=>view!=="provas"||examTypes.includes(m.type));
+  const sort=(items)=>[...new Set(items)].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  const areas=sort(base.map(m=>m.discipline));
+  const topics=sort(base.filter(m=>!area||m.discipline===area).flatMap(m=>m.topics||[]));
+  const kinds=sort(base.filter(m=>!area||m.discipline===area).map(m=>m.type));
+  const materials=base.filter(m=>(!area||m.discipline===area)&&(!topic||(m.topics||[]).includes(topic))&&(!kind||m.type===kind)&&normalize([m.title,m.type,m.discipline,...(m.topics||[])].join(" ")).includes(normalize(search)));
+  const visible=materials.slice((page-1)*24,page*24);
+  const count=LIBRARY_MATERIALS.filter(m=>m.acervo).length;
+  return <ModulePage eyebrow="BASE DE PESQUISA" title="Biblioteca e banco de provas" description="Estude por assunto, consulte provas originais e gabaritos, e localize materiais no Drive." icon={LibraryBig}>
+    <div className="card" style={{marginBottom:16}}>
+      <h2>Acervo PDF Concurso EDU</h2>
+      <p><strong>{count} novos documentos catalogados</strong> · classificação por assunto a partir dos títulos e dos sumários conferidos. Os arquivos continuam no Google Drive, com as permissões originais. Questões novas aguardam extração e validação editorial.</p>
+      <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:12}}>
+        <button type="button" className="secondary-button" aria-pressed={view==="todos"} onClick={()=>changeView("todos")}>Biblioteca completa</button>
+        <button type="button" className="secondary-button" aria-pressed={view==="provas"} onClick={()=>changeView("provas")}>Banco de provas e gabaritos</button>
       </div>
-
-      <div className="library-grid">
-        {materials.map((m) => (
-          <article className="library-card" key={m.id}>
-            <div className="library-type">{m.type}</div>
-
-            <LibraryBig size={25} />
-
-            <span
-              style={{
-                fontSize: "12px",
-                color: "#7b8798",
-                fontWeight: 700,
-                marginTop: "8px"
-              }}
-            >
-              {m.discipline}
-            </span>
-
-            <h2>{m.title}</h2>
-
-            <p>Material disponível no Google Drive para estudo e consulta.</p>
-
-            <button
-              className="secondary-button"
-              onClick={() => abrirMaterial(m.url)}
-            >
-              Abrir material
-              <ArrowRight size={16} />
-            </button>
-          </article>
-        ))}
+      <div className="library-search"><Search size={19}/><input aria-label="Buscar material" value={search} onChange={e=>updateSearch(e.target.value)} placeholder="Buscar por tema, prova ou título…"/></div>
+      <div style={{display:"flex",flexWrap:"wrap",gap:12,margin:"12px 0"}}>
+        <label>Disciplina <select value={area} onChange={e=>{setArea(e.target.value);setTopic("");setKind("");}}><option value="">Todas</option>{areas.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>Assunto <select value={topic} onChange={e=>setTopic(e.target.value)}><option value="">Todos</option>{topics.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>Tipo <select value={kind} onChange={e=>setKind(e.target.value)}><option value="">Todos</option>{kinds.map(v=><option key={v}>{v}</option>)}</select></label>
+        <button className="secondary-button" onClick={()=>{setArea("");setTopic("");setKind("");updateSearch("");}}>Limpar filtros</button>
       </div>
-
-      {materials.length === 0 && (
-        <div className="empty-inline">
-          Nenhum material encontrado.
-        </div>
-      )}
-    </ModulePage>
-  );
+      <p role="status">{materials.length} resultado(s) · {view==="provas"?"provas, simulados e gabaritos":"todos os materiais"}</p>
+      <small>Para arquivos do novo acervo, o botão busca o título no Google Drive da conta conectada. Nenhum arquivo privado é publicado no GitHub. A disponibilidade depende da permissão de acesso.</small>
+    </div>
+    <div className="library-grid">{visible.map(m=><article className="library-card" key={m.id}>
+      <div className="library-type">{m.type}{m.format?" · "+m.format:""}</div><LibraryBig size={25}/><span style={{fontSize:12,fontWeight:700}}>{m.discipline}</span><h2>{m.title}</h2>
+      {m.topics?.length>0&&<p>{m.topics.join(" · ")}</p>}{m.classification&&<small>{m.classification}</small>}
+      <button className="secondary-button" onClick={()=>window.open(m.url,"_blank","noopener,noreferrer")}>{m.acervo?"Localizar no Drive":"Abrir material"}<ArrowRight size={16}/></button>
+    </article>)}</div>
+    {!materials.length&&<div className="empty-inline">Nenhum material encontrado. Altere os filtros.</div>}
+    {materials.length>24&&<div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:12,marginTop:20}}><button className="secondary-button" disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Anterior</button><span>Página {page} de {Math.ceil(materials.length/24)}</span><button className="secondary-button" disabled={page*24>=materials.length} onClick={()=>setPage(p=>p+1)}>Próxima</button></div>}
+  </ModulePage>;
 }
 
 export function Flashcards() {
