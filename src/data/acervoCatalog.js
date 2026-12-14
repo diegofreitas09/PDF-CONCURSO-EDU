@@ -58,7 +58,125 @@ export const ACERVO_CATALOG = [
     "type": "Apostila",
     "classification": "Sumário conferido",
     "format": "PDF",
-    "acervo": true
+    "acervo": true,
+    "sections": [
+      {
+        "topic": "Ortografia oficial",
+        "page": 10
+      },
+      {
+        "topic": "Fonética",
+        "page": 14
+      },
+      {
+        "topic": "Acentuação gráfica",
+        "page": 18
+      },
+      {
+        "topic": "Emprego do hífen",
+        "page": 19
+      },
+      {
+        "topic": "Ortografia do porquê",
+        "page": 20
+      },
+      {
+        "topic": "Semântica",
+        "page": 21
+      },
+      {
+        "topic": "Estrutura e formação de palavras",
+        "page": 23
+      },
+      {
+        "topic": "Morfologia",
+        "page": 29
+      },
+      {
+        "topic": "Substantivo",
+        "page": 31
+      },
+      {
+        "topic": "Pronome",
+        "page": 33
+      },
+      {
+        "topic": "Adjetivo",
+        "page": 34
+      },
+      {
+        "topic": "Advérbio",
+        "page": 35
+      },
+      {
+        "topic": "Artigo e numeral",
+        "page": 40
+      },
+      {
+        "topic": "Preposição",
+        "page": 44
+      },
+      {
+        "topic": "Interjeição e conjunção",
+        "page": 45
+      },
+      {
+        "topic": "Morfossintaxe",
+        "page": 46
+      },
+      {
+        "topic": "Sujeito",
+        "page": 49
+      },
+      {
+        "topic": "Predicado",
+        "page": 52
+      },
+      {
+        "topic": "Termos integrantes",
+        "page": 55
+      },
+      {
+        "topic": "Termos acessórios",
+        "page": 60
+      },
+      {
+        "topic": "Aposto e vocativo",
+        "page": 62
+      },
+      {
+        "topic": "Orações subordinadas",
+        "page": 64
+      },
+      {
+        "topic": "Coordenação",
+        "page": 67
+      },
+      {
+        "topic": "Colocação pronominal",
+        "page": 68
+      },
+      {
+        "topic": "Crase",
+        "page": 70
+      },
+      {
+        "topic": "Regência verbal",
+        "page": 73
+      },
+      {
+        "topic": "Concordância verbal",
+        "page": 79
+      },
+      {
+        "topic": "Concordância nominal",
+        "page": 84
+      },
+      {
+        "topic": "Pontuação",
+        "page": 85
+      }
+    ]
   },
   {
     "id": "acervo-20261214-005",
@@ -143,7 +261,57 @@ export const ACERVO_CATALOG = [
     "type": "Apostila",
     "classification": "Sumário conferido",
     "format": "PDF",
-    "acervo": true
+    "acervo": true,
+    "sections": [
+      {
+        "topic": "Administração Pública",
+        "page": 2
+      },
+      {
+        "topic": "Reformas administrativas",
+        "page": 6
+      },
+      {
+        "topic": "Constituição Federal",
+        "page": 7
+      },
+      {
+        "topic": "Processo administrativo federal",
+        "page": 23
+      },
+      {
+        "topic": "Organização e divisão administrativa",
+        "page": 30
+      },
+      {
+        "topic": "Controle",
+        "page": 37
+      },
+      {
+        "topic": "Poderes administrativos",
+        "page": 46
+      },
+      {
+        "topic": "PNE",
+        "page": 52
+      },
+      {
+        "topic": "Estrutura organizacional do Ceará",
+        "page": 63
+      },
+      {
+        "topic": "Código de ética e conduta",
+        "page": 112
+      },
+      {
+        "topic": "Estatuto dos servidores",
+        "page": 129
+      },
+      {
+        "topic": "Lei nº 9.826/1974",
+        "page": 140
+      }
+    ]
   },
   {
     "id": "acervo-20261214-011",
@@ -286,7 +454,57 @@ export const ACERVO_CATALOG = [
     "type": "Apostila",
     "classification": "Sumário conferido",
     "format": "PDF",
-    "acervo": true
+    "acervo": true,
+    "sections": [
+      {
+        "topic": "LDB",
+        "page": 2
+      },
+      {
+        "topic": "Exercícios de LDB",
+        "page": 34
+      },
+      {
+        "topic": "PNE",
+        "page": 44
+      },
+      {
+        "topic": "Tendências pedagógicas",
+        "page": 59
+      },
+      {
+        "topic": "Exercícios de tendências",
+        "page": 66
+      },
+      {
+        "topic": "PPP",
+        "page": 69
+      },
+      {
+        "topic": "Didática e aprendizagem",
+        "page": 75
+      },
+      {
+        "topic": "Avaliações educacionais",
+        "page": 83
+      },
+      {
+        "topic": "Teorias de aprendizagem",
+        "page": 88
+      },
+      {
+        "topic": "BNCC",
+        "page": 97
+      },
+      {
+        "topic": "Educação integral",
+        "page": 107
+      },
+      {
+        "topic": "Avaliações externas",
+        "page": 119
+      }
+    ]
   },
   {
     "id": "acervo-20261214-022",
@@ -304,7 +522,41 @@ export const ACERVO_CATALOG = [
     "type": "Apostila",
     "classification": "Sumário conferido",
     "format": "PDF",
-    "acervo": true
+    "acervo": true,
+    "sections": [
+      {
+        "topic": "Organização da educação básica",
+        "page": 2
+      },
+      {
+        "topic": "Fundamentos da didática",
+        "page": 4
+      },
+      {
+        "topic": "Tendências pedagógicas",
+        "page": 7
+      },
+      {
+        "topic": "Avaliação da aprendizagem",
+        "page": 10
+      },
+      {
+        "topic": "PPP",
+        "page": 14
+      },
+      {
+        "topic": "Currículo",
+        "page": 18
+      },
+      {
+        "topic": "Teóricos do desenvolvimento",
+        "page": 23
+      },
+      {
+        "topic": "Teorias de aprendizagem",
+        "page": 29
+      }
+    ]
   },
   {
     "id": "acervo-20261214-023",
@@ -322,7 +574,45 @@ export const ACERVO_CATALOG = [
     "type": "Apostila",
     "classification": "Sumário conferido",
     "format": "PDF",
-    "acervo": true
+    "acervo": true,
+    "sections": [
+      {
+        "topic": "Introdução aos indicadores",
+        "page": 2
+      },
+      {
+        "topic": "Indicadores e índices",
+        "page": 14
+      },
+      {
+        "topic": "IDEB e IDEF",
+        "page": 17
+      },
+      {
+        "topic": "Indicadores escolares, docentes e discentes",
+        "page": 19
+      },
+      {
+        "topic": "SAEB",
+        "page": 32
+      },
+      {
+        "topic": "ENEM",
+        "page": 44
+      },
+      {
+        "topic": "SPAECE",
+        "page": 57
+      },
+      {
+        "topic": "PISA",
+        "page": 68
+      },
+      {
+        "topic": "Bateria de questões",
+        "page": 68
+      }
+    ]
   },
   {
     "id": "acervo-20261214-024",
@@ -423,12 +713,12 @@ export const ACERVO_CATALOG = [
   {
     "id": "acervo-20261214-032",
     "title": "CADERNO DE QUESTOÌ_ES VERSAO 2.pdf",
-    "discipline": "Conhecimentos Gerais",
+    "discipline": "Língua Portuguesa",
     "topics": [
-      "Conteúdo a classificar"
+      "Ortografia e hífen"
     ],
     "type": "Questões",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -569,24 +859,25 @@ export const ACERVO_CATALOG = [
   {
     "id": "acervo-20261214-044",
     "title": "JEFFERSON_EXERCICIOS_SEDUC_06.07.pdf",
-    "discipline": "Conhecimentos Gerais",
+    "discipline": "Educação Brasileira",
     "topics": [
-      "Conteúdo a classificar"
+      "LDB"
     ],
     "type": "Questões",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
   {
     "id": "acervo-20261214-045",
     "title": "ELIAS_EXERCÍCIOS_EXCLUSIVOS_SEDUC_07.07.pdf",
-    "discipline": "Conhecimentos Gerais",
+    "discipline": "Indicadores Educacionais",
     "topics": [
-      "Conteúdo a classificar"
+      "PISA",
+      "Interpretação de gráficos"
     ],
     "type": "Questões",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -693,10 +984,11 @@ export const ACERVO_CATALOG = [
     "title": "04profsobral1.pdf",
     "discipline": "Conhecimentos Gerais",
     "topics": [
-      "Conteúdo a classificar"
+      "Prova de professor de Ciências",
+      "Caderno misto – revisar específica"
     ],
     "type": "Prova / caderno",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -751,12 +1043,13 @@ export const ACERVO_CATALOG = [
   {
     "id": "acervo-20261214-059",
     "title": "TD_1_Intensivo_Seduc_II.pdf",
-    "discipline": "Conhecimentos Gerais",
+    "discipline": "Língua Portuguesa",
     "topics": [
-      "Conteúdo a classificar"
+      "Ortografia e hífen",
+      "Acentuação"
     ],
     "type": "Questões",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -825,10 +1118,12 @@ export const ACERVO_CATALOG = [
     "title": "prova_943_42.PDF",
     "discipline": "Conhecimentos Gerais",
     "topics": [
-      "Conteúdo a classificar"
+      "Língua Portuguesa",
+      "Raciocínio lógico",
+      "Caderno misto – revisar específica"
     ],
     "type": "Prova / caderno",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -849,10 +1144,12 @@ export const ACERVO_CATALOG = [
     "title": "professor_artes.pdf",
     "discipline": "Conhecimentos Gerais",
     "topics": [
-      "Conteúdo a classificar"
+      "Legislação educacional",
+      "Conhecimentos pedagógicos",
+      "Caderno misto – revisar específica"
     ],
     "type": "Prova / caderno",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -861,10 +1158,11 @@ export const ACERVO_CATALOG = [
     "title": "contador.pdf",
     "discipline": "Conhecimentos Gerais",
     "topics": [
-      "Conteúdo a classificar"
+      "Administração Pública",
+      "Caderno misto – revisar específica"
     ],
     "type": "Prova / caderno",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -883,12 +1181,13 @@ export const ACERVO_CATALOG = [
   {
     "id": "acervo-20261214-070",
     "title": "TD_2_Intensivo_Seduc_II.pdf",
-    "discipline": "Conhecimentos Gerais",
+    "discipline": "Língua Portuguesa",
     "topics": [
-      "Conteúdo a classificar"
+      "Semântica",
+      "Interpretação de textos"
     ],
     "type": "Questões",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -931,24 +1230,25 @@ export const ACERVO_CATALOG = [
   {
     "id": "acervo-20261214-074",
     "title": "RUMO A INDEPENDÊNCIA_7 DE SETEMBRO_EDUCAÇÃO.pdf",
-    "discipline": "Conhecimentos Gerais",
+    "discipline": "Administração Pública",
     "topics": [
-      "Conteúdo a classificar"
+      "Estatuto dos servidores"
     ],
-    "type": "Material de estudo",
-    "classification": "Pendente de revisão",
+    "type": "Questões",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
   {
     "id": "acervo-20261214-075",
     "title": "TD_LIVE_SERGIO ROSA.pdf",
-    "discipline": "Conhecimentos Gerais",
+    "discipline": "Língua Portuguesa",
     "topics": [
-      "Conteúdo a classificar"
+      "Semântica",
+      "Interpretação de textos"
     ],
     "type": "Questões",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -1027,12 +1327,13 @@ export const ACERVO_CATALOG = [
   {
     "id": "acervo-20261214-082",
     "title": "EMILLY_SEDUC_ESQUENTA_24.09.pdf",
-    "discipline": "Conhecimentos Gerais",
+    "discipline": "Administração Pública",
     "topics": [
-      "Conteúdo a classificar"
+      "Reformas administrativas",
+      "Princípios da Administração Pública"
     ],
-    "type": "Material de estudo",
-    "classification": "Pendente de revisão",
+    "type": "Questões",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -1091,19 +1392,7 @@ export const ACERVO_CATALOG = [
     "topics": [
       "Conteúdo a classificar"
     ],
-    "type": "Questões",
-    "classification": "Pendente de revisão",
-    "format": "PDF",
-    "acervo": true
-  },
-  {
-    "id": "acervo-20261214-088",
-    "title": "SEDUC_SEPLAG - CONCURSO PÚBLICO PARA PROVIMENTO DE CARGOS EFETIVOS DE PROFESSOR NÍVEL C - 2026.pdf",
-    "discipline": "Conhecimentos Gerais",
-    "topics": [
-      "Conteúdo a classificar"
-    ],
-    "type": "Prova / caderno",
+    "type": "Apostila",
     "classification": "Pendente de revisão",
     "format": "PDF",
     "acervo": true
@@ -1111,12 +1400,13 @@ export const ACERVO_CATALOG = [
   {
     "id": "acervo-20261214-089",
     "title": "CARLOS_HENRIQUE_RETA_FINAL_AULA_02_SEDUC_07.10.pdf",
-    "discipline": "Conhecimentos Gerais",
+    "discipline": "Educação Brasileira",
     "topics": [
-      "Conteúdo a classificar"
+      "Educação integral",
+      "PNE"
     ],
-    "type": "Material de estudo",
-    "classification": "Pendente de revisão",
+    "type": "Questões",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -1182,18 +1472,6 @@ export const ACERVO_CATALOG = [
     "acervo": true
   },
   {
-    "id": "acervo-20261214-095",
-    "title": "06profsobral1.pdf",
-    "discipline": "Conhecimentos Gerais",
-    "topics": [
-      "Conteúdo a classificar"
-    ],
-    "type": "Prova / caderno",
-    "classification": "Pendente de revisão",
-    "format": "PDF",
-    "acervo": true
-  },
-  {
     "id": "acervo-20261214-096",
     "title": "PNE em questões.pdf",
     "discipline": "Educação Brasileira",
@@ -1210,10 +1488,11 @@ export const ACERVO_CATALOG = [
     "title": "Checklist Final - Seduc.docx",
     "discipline": "Conhecimentos Gerais",
     "topics": [
-      "Conteúdo a classificar"
+      "Roteiro SEDUC",
+      "Conhecimentos pedagógicos"
     ],
-    "type": "Edital / referência",
-    "classification": "Pendente de revisão",
+    "type": "Material de estudo",
+    "classification": "Conteúdo inicial conferido",
     "format": "DOCX",
     "acervo": true
   },
@@ -1258,10 +1537,11 @@ export const ACERVO_CATALOG = [
     "title": "guarda_municipal.pdf",
     "discipline": "Conhecimentos Gerais",
     "topics": [
-      "Conteúdo a classificar"
+      "Provas e simulados gerais",
+      "Caderno misto – revisar específica"
     ],
     "type": "Prova / caderno",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -1294,10 +1574,11 @@ export const ACERVO_CATALOG = [
     "title": "administracao.pdf",
     "discipline": "Conhecimentos Gerais",
     "topics": [
-      "Conteúdo a classificar"
+      "Provas e simulados gerais",
+      "Caderno misto – revisar específica"
     ],
     "type": "Prova / caderno",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -1306,10 +1587,11 @@ export const ACERVO_CATALOG = [
     "title": "advogado.pdf",
     "discipline": "Conhecimentos Gerais",
     "topics": [
-      "Conteúdo a classificar"
+      "Provas e simulados gerais",
+      "Caderno misto – revisar específica"
     ],
     "type": "Prova / caderno",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -1318,10 +1600,11 @@ export const ACERVO_CATALOG = [
     "title": "professor_de_ensino_basico_ii_historia_substituto.pdf",
     "discipline": "Conhecimentos Gerais",
     "topics": [
-      "Conteúdo a classificar"
+      "Prova de professor de História",
+      "Caderno misto – revisar específica"
     ],
     "type": "Prova / caderno",
-    "classification": "Pendente de revisão",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -1531,18 +1814,6 @@ export const ACERVO_CATALOG = [
     "acervo": true
   },
   {
-    "id": "acervo-20261214-124",
-    "title": "GOVERNO DO ESTADO DO CEARÁ_br_SECRETARIA DA EDUCAÇÃO DO ESTADO DO CEARÁ - SEDUC_br_CONCURSO PÚBLICO DE PROVAS E TÍTULOS PARA PROVIMENTO DE_br_CARGOS EFETIVOS DE PROFESSOR NÍVEL C.pdf",
-    "discipline": "Conhecimentos Gerais",
-    "topics": [
-      "Conteúdo a classificar"
-    ],
-    "type": "Prova / caderno",
-    "classification": "Pendente de revisão",
-    "format": "PDF",
-    "acervo": true
-  },
-  {
     "id": "acervo-20261214-125",
     "title": "TD-VICTOR-VIEIRA---ADM-PUBLICA---SEDUC---16.11.pdf",
     "discipline": "Administração Pública",
@@ -1583,10 +1854,11 @@ export const ACERVO_CATALOG = [
     "title": "DIA 20 DE NOVEMBRO - AULÃO PARTE GERAL .pdf",
     "discipline": "Conhecimentos Gerais",
     "topics": [
-      "Conteúdo a classificar"
+      "Revisão SEDUC",
+      "Administração Pública"
     ],
-    "type": "Material de estudo",
-    "classification": "Pendente de revisão",
+    "type": "Questões",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },
@@ -1679,10 +1951,11 @@ export const ACERVO_CATALOG = [
     "title": "20-11-2026 - VÉSPERA SEDUC - AUDITORIO (Nilton até 34).pdf",
     "discipline": "Conhecimentos Gerais",
     "topics": [
-      "Conteúdo a classificar"
+      "Revisão SEDUC",
+      "Administração Pública"
     ],
-    "type": "Material de estudo",
-    "classification": "Pendente de revisão",
+    "type": "Questões",
+    "classification": "Conteúdo inicial conferido",
     "format": "PDF",
     "acervo": true
   },

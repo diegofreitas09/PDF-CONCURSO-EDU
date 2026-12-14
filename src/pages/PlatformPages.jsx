@@ -409,7 +409,7 @@ export function Biblioteca() {
     </div>
     <div className="library-grid">{visible.map(m=><article className="library-card" key={m.id}>
       <div className="library-type">{m.type}{m.format?" · "+m.format:""}</div><LibraryBig size={25}/><span style={{fontSize:12,fontWeight:700}}>{m.discipline}</span><h2>{m.title}</h2>
-      {m.topics?.length>0&&<p>{m.topics.join(" · ")}</p>}{m.classification&&<small>{m.classification}</small>}
+      {m.topics?.length>0&&<p>{m.topics.join(" · ")}</p>}{m.classification&&<small>{m.classification}</small>}{m.sections?.length>0&&<details><summary>Roteiro de leitura por assunto</summary><ul style={{paddingLeft:18}}>{m.sections.map((v,i)=><li key={i}>{v.topic} — p. {v.page}</li>)}</ul><small>Numeração indicada no sumário do próprio material.</small></details>}
       <button className="secondary-button" onClick={()=>window.open(m.url,"_blank","noopener,noreferrer")}>{m.acervo?"Localizar no Drive":"Abrir material"}<ArrowRight size={16}/></button>
     </article>)}</div>
     {!materials.length&&<div className="empty-inline">Nenhum material encontrado. Altere os filtros.</div>}
