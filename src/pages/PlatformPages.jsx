@@ -1,5 +1,6 @@
 ﻿import React, { useEffect, useMemo, useState } from "react";
 import { LIBRARY_MATERIALS } from "../data/libraryMaterials";
+import { BnccStudy, BnccDeck } from "../components/BnccStudy";
 import {
   ArrowRight,
   BookOpenText,
@@ -192,6 +193,7 @@ export function Estudos() {
 
   return (
     <ModulePage eyebrow="PREPARAÇÃO" title="Estudos" description="Marque conteúdos concluídos e pratique por disciplina ou tópico." icon={BookOpenText}>
+      <BnccStudy />
       <div className="study-page-grid">
         {STUDY_DATA.map((discipline) => {
           const Icon = discipline.icon;
@@ -454,6 +456,7 @@ export function Flashcards() {
   function review(id) { update((s) => ({ ...s, flashcards: s.flashcards.map((f) => f.id === id ? { ...f, reviews: (f.reviews || 0) + 1 } : f) })); }
   return (
     <ModulePage eyebrow="REVISÃO" title="Flashcards" description="Crie cartões e faça revisões rápidas." icon={BrainCircuit}>
+      <BnccDeck />
       <form className="flash-form" onSubmit={add}><input value={front} onChange={(e) => setFront(e.target.value)} placeholder="Frente: pergunta ou conceito" /><input value={back} onChange={(e) => setBack(e.target.value)} placeholder="Verso: resposta" /><button className="primary-button"><Plus size={17} />Criar</button></form>
       <div className="flash-grid">{state.flashcards.length === 0 ? <div className="empty-inline">Nenhum flashcard criado.</div> : state.flashcards.map((card) => <article className="flash-card" key={card.id}><div className="flash-top"><span>{card.reviews || 0} revisão(ões)</span><button className="danger-icon" onClick={() => remove(card.id)}><Trash2 size={17} /></button></div><h3>{card.front}</h3>{revealed[card.id] && <p>{card.back}</p>}<button className="secondary-button" onClick={() => { setRevealed((r) => ({ ...r, [card.id]: !r[card.id] })); if (!revealed[card.id]) review(card.id); }}>{revealed[card.id] ? <EyeOff size={16} /> : <Eye size={16} />}{revealed[card.id] ? "Ocultar resposta" : "Mostrar resposta"}</button></article>)}</div>
     </ModulePage>

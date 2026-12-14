@@ -1,4 +1,8 @@
 ﻿export const LIBRARY_MATERIALS = [
+  { id:"bncc-mec", discipline:"BNCC", title:"BNCC — documento oficial e downloads", type:"Legislação", url:"https://basenacionalcomum.mec.gov.br/a-base" },
+  { id:"bncc-res-2017", discipline:"BNCC", title:"Resolução CNE/CP nº 2/2017 — texto integral", type:"PDF", url:"https://basenacionalcomum.mec.gov.br/images/historico/RESOLUCAOCNE_CP222DEDEZEMBRODE2017.pdf" },
+  { id:"bncc-atos-cne", discipline:"BNCC", title:"Atos normativos — BNCC e Computação", type:"Legislação", url:"https://acervoportal.mec.gov.br/conselho-nacional-de-educacao/base-nacional-comum-curricular-bncc" },
+  { id:"bncc-ldb", discipline:"BNCC", title:"LDB — arts. 26 e 32 e Ensino Médio (texto atualizado)", type:"Legislação", url:"https://www.planalto.gov.br/ccivil_03/leis/l9394.htm" },
   {
     id: "port-gramatica",
     discipline: "Língua Portuguesa",

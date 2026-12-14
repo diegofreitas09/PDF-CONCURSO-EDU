@@ -43,7 +43,7 @@ const UECE_MODEL={
 };
 const PAPER_ORDERS={1:[0,1,2,3],2:[1,2,3,0],3:[2,3,0,1],4:[3,2,1,0]};
 function norm(v=""){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
-function officialKey(d=""){const s=norm(d);if(s.includes("administracao publica"))return"adm";if(s.includes("lingua portuguesa"))return"por";if(s.includes("indicador")||s.includes("interpretacao de dados"))return"ind";if(s.includes("filosofia"))return"esp";if(s.includes("educacao brasileira")||s.includes("pedagog"))return"ped";return null}
+function officialKey(d=""){const s=norm(d);if(s.includes("administracao publica"))return"adm";if(s.includes("lingua portuguesa"))return"por";if(s.includes("indicador")||s.includes("interpretacao de dados"))return"ind";if(s.includes("filosofia"))return"esp";if(s==="bncc"||s.includes("educacao brasileira")||s.includes("pedagog"))return"ped";return null}
 function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function loadPlatform(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{}}catch{return{}}}
 function loadDraw(){try{return JSON.parse(localStorage.getItem(DRAW_KEY))||{used:{}}}catch{return{used:{}}}}
