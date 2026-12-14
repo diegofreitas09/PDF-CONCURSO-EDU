@@ -1,6 +1,6 @@
 import React,{useState} from "react";
 import {useNavigate} from "react-router";
-import {BNCC_LESSONS,BNCC_FLASHCARDS,BNCC_QUESTIONS,BNCC_REFERENCES} from "../data/questionSources/bncc2027.js";
+import {BNCC_LESSONS,BNCC_FLASHCARDS,BNCC_REFERENCES} from "../data/bnccStudy.js";
 import {REGISTERED_QUESTIONS} from "../data/questionRegistry.js";
 import {safeForPaper} from "../utils/editorialGate.js";
 import {buildQuestionsRoute,savePlatformSelection} from "../utils/platformCatalog";
