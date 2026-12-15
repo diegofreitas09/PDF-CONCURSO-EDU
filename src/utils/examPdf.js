@@ -10,7 +10,7 @@ function latexPlain(value=""){
  for(let i=0;i<4;i++)s=s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,"($1/$2)").replace(/\\sqrt\{([^{}]+)\}/g,"√($1)");
  return s.replace(/\\pi/g,"π").replace(/\\omega/g,"ω").replace(/\\alpha/g,"α").replace(/\\beta/g,"β").replace(/\\gamma/g,"γ").replace(/\\Delta/g,"Δ").replace(/\\Sigma/g,"Σ").replace(/\\times/g,"×").replace(/\\cdot/g,"·").replace(/\\rightarrow/g,"→").replace(/\\leftrightarrow/g,"↔").replace(/\\leq?/g,"≤").replace(/\\geq?/g,"≥").replace(/\\neq/g,"≠").replace(/\^\{([^{}]+)\}/g,"^$1").replace(/_\{([^{}]+)\}/g,"_$1").replace(/[{}]/g,"").replace(/\\,/g," ").replace(/\\;/g," ").replace(/\\!/g,"").replace(/\\([A-Za-z]+)/g,"$1");
 }
-function pdfText(value=""){return clean(value).replace(/\$([^$]+)\$/g,(_,m)=>latexPlain(m)).replace(/\$+/g,"").replace(/[\u0000-\u001F\u007F]/g," ").replace(/\s{2,}/g," ").trim()}
+function pdfText(value=""){return clean(value).replace(/\$([^$]+)\$/g,(_,m)=>latexPlain(m)).replace(/\$+/g,"").replace(/\r\n?/g,"\n").replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g," ").replace(/[ \t]{2,}/g," ").trim()}
 async function imageData(src){if(!src)return null;const url=/^(https?:|data:|blob:)/i.test(src)?src:import.meta.env.BASE_URL+String(src).replace(/^\/+|^PDF-CONCURSO-EDU\//g,"");const res=await fetch(url);if(!res.ok)throw new Error("Falha ao carregar mídia da questão.");const blob=await res.blob();return await new Promise((ok,fail)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=fail;fr.readAsDataURL(blob)})}
 async function imageSize(data){return await new Promise(ok=>{const im=new Image();im.onload=()=>ok({w:im.naturalWidth||1,h:im.naturalHeight||1});im.onerror=()=>ok({w:4,h:3});im.src=data})}
 const key=v=>String(v||"").normalize("NFC").replace(/\s+/g," ").trim();
